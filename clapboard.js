@@ -32,6 +32,12 @@ screenButton.addEventListener('click', async () => {
   busy = true;
   const clicked = performance.now();
   try {
+    // Request media playback so iOS can play the tones in Silent Mode.
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch {
+      // Keep Web Audio working if the browser rejects the session type.
+    }
     audio ??= new AudioContext({ latencyHint: 'interactive' });
     await audio.resume();
     const remaining = 1 - (performance.now() - clicked) / 1000;
